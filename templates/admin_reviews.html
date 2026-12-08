@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reviews – Mewar Admin</title>
+<style>body{font:14px system-ui,sans-serif;margin:0;background:#f4f6fa;color:#1b2433}
+header{background:#142d4e;color:#e8c479;padding:14px 20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+header a{color:#fff;margin-left:12px}.wrap{padding:16px}
+.rv{background:#fff;border-radius:8px;padding:12px 16px;margin-bottom:10px;border-left:5px solid #ffe9b3}
+.rv.ok{border-color:#c9f0d3}.rv form{display:inline}button{font:inherit;padding:4px 10px;margin-right:6px}</style></head><body>
+<header><strong>Customer Reviews</strong><span><a href="{{ url_for('admin') }}">← Bookings</a></span></header>
+<div class="wrap">
+{% for r in rows %}<div class="rv {{ 'ok' if r.approved }}">
+<div><strong>{{ r.name }}</strong>{% if r.city %}, {{ r.city }}{% endif %} — {{ '★' * r.rating }}{{ '☆' * (5 - r.rating) }}
+<small> · {{ r.created_at.replace('T',' ') }} · {{ 'LIVE' if r.approved else 'PENDING' }}</small></div>
+<p>{{ r.comment }}</p>
+{% if not r.approved %}<form method="post" action="{{ url_for('admin_review_action', rid=r.id, action='approve') }}"><button>✅ Approve</button></form>
+{% else %}<form method="post" action="{{ url_for('admin_review_action', rid=r.id, action='hide') }}"><button>Hide</button></form>{% endif %}
+<form method="post" action="{{ url_for('admin_review_action', rid=r.id, action='delete') }}" onsubmit="return confirm('Delete?')"><button>🗑 Delete</button></form>
+</div>{% else %}<p>Abhi koi review nahi.</p>{% endfor %}
+</div></body></html>
